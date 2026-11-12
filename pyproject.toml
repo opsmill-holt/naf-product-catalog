@@ -3,7 +3,7 @@ name = "infrahub-product-catalog"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
-    "infrahub-sdk[ctl]>=1.23.2",
+    "infrahub-sdk[ctl]>=1.24.0",
     "invoke>=3.0.3",
 ]
 

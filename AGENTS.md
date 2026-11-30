@@ -14,7 +14,7 @@ This repository runs its own Infrahub instance with Docker Compose.
 
 ## Running infrahubctl
 
-`infrahubctl` comes from the `infrahub-sdk[ctl]` package in the `dev` dependency group. Always run it through uv: `uv run infrahubctl <command>`. It is not installed on the PATH, so a bare `infrahubctl` command fails. This includes the `infrahubctl info` check in the Spec Kit Infrahub routing steps: run `uv run infrahubctl info` there.
+`infrahubctl` comes from the `infrahub-sdk[ctl]` package, a project dependency. The `invoke` package is a project dependency too: the public sandbox pipeline runs `uv run invoke` in a clone of this repository, so both must be installed by a plain `uv run` and not only by the `dev` group. Always run `infrahubctl` through uv: `uv run infrahubctl <command>`. It is not installed on the PATH, so a bare `infrahubctl` command fails. This includes the `infrahubctl info` check in the Spec Kit Infrahub routing steps: run `uv run infrahubctl info` there.
 
 - `infrahubctl.toml` sets the address to `http://localhost:8100`.
 - Commands that change data need an API token. For the local instance, use the default admin token from `docker-compose.yml`: `export INFRAHUB_API_TOKEN=06438eb2-8019-4776-878c-0941b1f1d1ec`.

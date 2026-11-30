@@ -39,6 +39,17 @@ The instance reads this repository from GitHub as a read-only repository (`CoreR
 - To run a check by hand before opening a proposed change: `uv run infrahubctl check <name> --branch <branch> --format-json`. Without `--format-json`, information messages (sources due for review, products with no coverage) are not shown when the check passes.
 - Run the checks' tests with `uv run pytest tests/`.
 
+## Public sandbox setup
+
+`tasks.py` has the `sandbox-setup` task, which the public sandbox pipeline (`opsmill/infrahub-sandbox-pipelines`) runs with `uv run invoke sandbox-setup` on an Infrahub that already runs. It loads `schemas/`, `menus/` and `objects/` on `main`, then registers this repository as a read-only repository (`CoreReadOnlyRepository`), named after the last part of `INFRAHUB_REPO_URL`.
+
+- Variables: `INFRAHUB_ADDRESS`, `INFRAHUB_API_TOKEN`, `INFRAHUB_REPO_URL` and `INFRAHUB_REPO_REF`. The pipeline sets all four. The task stops, naming the missing ones, if one is empty.
+- The task loads data directly on `main`. This differs from the local instance rule above (data reaches `main` only through a proposed change), because a sandbox is built from scratch and then reset every night.
+- `infrahubctl` reads `infrahubctl.toml` from the working directory, and its `server_address` wins over `INFRAHUB_ADDRESS`. The task therefore runs `infrahubctl` from an empty temporary directory.
+- The task does not wait for the repository import: the pipeline waits for it after the task ends. It does not create or change accounts: the pipeline owns the visitor logins.
+- `bootstrap/repository.yml` and `frontend/api/bootstrap_service_account.py` are for the local instance only. The task does not use them. The script prints the new API token, so it must not run in a pipeline, whose log is readable.
+- Run the task's tests with `uv run pytest tests/test_sandbox_setup.py`. They use a fake invoke context and do not contact Infrahub.
+
 ## Web app
 
 `frontend/` holds the public catalog web app: a React app in `frontend/web/` and a Python service in

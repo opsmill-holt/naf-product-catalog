@@ -62,6 +62,31 @@ The browser never receives an Infrahub token. Visitors see only data from `main`
 
 5. Open <http://localhost:5173>.
 
+## Run in the public sandbox
+
+The image in `frontend/Dockerfile` holds the built page and the service, and one container answers for both on
+port 8080, as the sandbox's `generic-app` driver requires. `.github/workflows/publish-image.yml` builds it and
+publishes `registry.opsmill.io/opsmill/naf-product-catalog` to Harbor. The workflow needs the variable `HARBOR_HOST` and the
+secrets `HARBOR_USERNAME` and `HARBOR_PASSWORD` in the repository settings; whether they exist is not checked.
+
+Settings of the app in the sandbox. A setting of an app is readable by every visitor, so the service signs in with
+the public visitor login and holds no secret:
+
+| Setting | Value |
+|---------|-------|
+| Driver parameter `image_repository` | `registry.opsmill.io/opsmill/naf-product-catalog` |
+| Driver parameter `health_path` | `/api/health` |
+| Variable `INFRAHUB_ADDRESS` | `{infrahub_internal_address}`, the address of the sandbox's Infrahub inside the cluster |
+| Variables `INFRAHUB_USERNAME` and `INFRAHUB_PASSWORD` | The `guest` login of the sandbox's visitors |
+| Variable `SUBMISSIONS_PER_ADDRESS_PER_HOUR` | At least the value of `SUBMISSIONS_PER_HOUR` (50), unless `FORWARDED_ALLOW_IPS` is set. Without it, every visitor counts as the address of the ingress, and the default of 5 would limit all visitors together |
+| Variable `FORWARDED_ALLOW_IPS` | Not set. Uvicorn then ignores the forwarded address. Set it to the address of the sandbox ingress only after checking that the ingress replaces a forwarded address sent by the visitor |
+| Variable `ANTHROPIC_API_KEY` | Not set. The stack review stays off, because the key cannot be stored in a setting that visitors can read |
+
+With the `guest` login, the service can open a proposed change but not change `main` or accounts. On Infrahub 1.11 that login
+can still merge a proposed change through the API (see `shared/rbac.yml` in `opsmill/infrahub-sandbox-pipelines`), as can any
+visitor who has it. The image does not trust the forwarded address by default, so the limit per address is not
+verified behind the sandbox ingress. `GET /api/health` answers 503 when the service has no complete credentials.
+
 ## Tests
 
 | Command | Covers |

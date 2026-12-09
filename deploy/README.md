@@ -1,7 +1,7 @@
 # Beta deployment on an OVHcloud VPS
 
 One virtual machine runs the whole catalog with Docker Compose:
-- Infrahub 1.12.1, from the unchanged `docker-compose.yml` in the repository root;
+- Infrahub 1.12.5, from the unchanged `docker-compose.yml` in the repository root;
 - the catalog service (`frontend/api/Dockerfile`);
 - Caddy, which serves the built web app (`frontend/web/Dockerfile`), forwards `/api` to the
   catalog service and gets HTTPS certificates from Let's Encrypt.
@@ -111,7 +111,7 @@ uv run infrahubctl object load --branch load-catalog objects/
 ```
 
 Infrahub 1.12 refuses to merge a branch while a required repository import has failed or is not
-complete. These steps were written on 1.11.8, and this step has not been run on 1.12.1: if the merge
+complete. These steps were written on 1.11.8, and this step has not been run on 1.12: if the merge
 is refused because of the `error-import` status, the message names the repository.
 
 Open a proposed change from `load-catalog` to `main`. Wait for the checks: all must pass, and
@@ -178,9 +178,10 @@ branches that need a rebase, for example `submission-*` branches with open propo
 each one from its proposed change before merging it. Running `infrahub upgrade` on a database that
 is already up to date changes nothing.
 
-Before the 1.12.1 upgrade of the beta, the local instance was upgraded from 1.11.8 on 2026-11-12. The
-upgrade applied its migrations, and the six catalog checks passed in a proposed change. The upgrade
-listed four `submission-*` branches for a rebase.
+Before the 1.12 upgrade of the beta, the local instance was upgraded from 1.11.8 to 1.12.1 on
+2026-11-12, and from 1.12.1 to 1.12.5 on 2026-12-09. Each upgrade applied its migrations (database
+version 84 on 1.12.5), and the six catalog checks passed in a proposed change. The upgrades listed
+four and then five branches for a rebase.
 
 ## Switching on the stack review
 

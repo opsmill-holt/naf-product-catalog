@@ -237,8 +237,8 @@ async def run_skill(facts: dict[str, Any]) -> str:
             max_turns=4,
             max_budget_usd=MAX_BUDGET_USD,
             # The CLI keeps its session files under HOME; the service account has no home. The
-            # Infrahub token is not needed by the skill, so it is removed from its environment.
-            env={"HOME": home, "INFRAHUB_API_TOKEN": ""},
+            # Infrahub credentials are not needed by the skill, so they are removed from its environment.
+            env={"HOME": home, "INFRAHUB_API_TOKEN": "", "INFRAHUB_USERNAME": "", "INFRAHUB_PASSWORD": ""},
         )
         result = None
         async for message in query(prompt=prompt, options=options):

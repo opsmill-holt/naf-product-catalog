@@ -24,10 +24,13 @@ RUN useradd --system --no-create-home catalog
 USER catalog
 
 ENV WEB_DIST=/app/web \
-    PATH="/app/.venv/bin:$PATH"
+    PATH="/app/.venv/bin:$PATH" \
+    UVICORN_HOST=0.0.0.0
 EXPOSE 8080
+# Uvicorn listens on the address in UVICORN_HOST: IPv4 by default. The public sandbox cluster gives each pod only an
+# IPv6 address, so the sandbox sets UVICORN_HOST to :: (see frontend/README.md).
 # Uvicorn trusts the forwarded address (X-Forwarded-For) only from the addresses in FORWARDED_ALLOW_IPS, by default
 # 127.0.0.1 and ::1. The service counts submissions per visitor address, so until a deployment lists the address of its
 # ingress there, every visitor counts as the ingress address, and the limit per address then applies to all of them
 # together (see frontend/README.md).
-CMD [".venv/bin/uvicorn", "catalog_web.main:app", "--host", "0.0.0.0", "--port", "8080", "--proxy-headers"]
+CMD [".venv/bin/uvicorn", "catalog_web.main:app", "--port", "8080", "--proxy-headers"]
